@@ -23,3 +23,12 @@ jobs:
         run: ruff check .
       - name: Unit tests
         run: pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image (no push)
+        run: docker build -t valorant-voice-api .
+      - name: Smoke test (package imports, no model or audio needed)
+        run: docker run --rm --entrypoint python valorant-voice-api -c "import valorant_voice.serve.api"
