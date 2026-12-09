@@ -15,7 +15,7 @@
   <a href="#status-and-roadmap">Roadmap</a>
 </p>
 
-<p align="center"><sub>Last updated: 2026-11-24 &middot; Runs locally only; not deployed yet</sub></p>
+<p align="center"><sub>Last updated: 2026-12-09 &middot; Runs locally only; not deployed yet</sub></p>
 
 ---
 
@@ -163,7 +163,7 @@ unofficial, non-commercial fan and learning project, not affiliated with Riot Ga
   The tests use generated tones, so they need no game audio and no GPU.
 - Every setting comes from environment variables read in one module, `valorant_voice/config.py`.
 - Results are JSON files in `results/` that record the checkpoint and the SHA-1 of the test manifest.
-- Not yet: CI, the fine-tune and its results table (see the roadmap).
+- CI runs lint, the unit tests and a build of the API image on every push; CodeQL runs weekly.
 
 ## Run it locally
 
@@ -223,6 +223,16 @@ Not deployed yet, by design (see [Legal and ethics](#legal-and-ethics)). There i
 Render or Hugging Face Space for this project. Training of the fine-tune runs on a free Kaggle or Colab
 GPU session when the 6 GB laptop GPU is not enough; the checkpoint stays on the owner's machine.
 
+The repository ships a `Dockerfile` for the API (CPU build of PyTorch, runs as a non-root user). It contains no
+audio and no weights; mount them at run time:
+
+```bash
+docker build -t valorant-voice-api .
+docker run --rm -p 8000:8000 -v ./data:/data -v ./models:/models -v ./outputs:/outputs valorant-voice-api
+```
+
+CI builds the image and checks that the package imports in it; the image is never pushed or hosted.
+
 ## Status and roadmap
 
 Rewritten 2026-10-21 from a 40-line wrapper around one reference clip. What exists: the data pipeline,
@@ -238,7 +248,7 @@ using 1.8 GB of GPU memory.
 - [x] Fine-tune comparison: eight runs, none beats zero-shot (see Results so far)
 - [x] Every agent with data served and measured (2026-11-16)
 - [x] Watermark, AI tag, blocklist and request timeout on the API (2026-11-24)
-- [ ] CI (lint and the unit tests), Dockerfile for the API
+- [x] CI (lint, unit tests, image build), CodeQL, Dependabot and a Dockerfile for the API (2026-12-09)
 
 ## Credits
 
