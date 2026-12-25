@@ -15,12 +15,12 @@
   <a href="#status-and-roadmap">Roadmap</a>
 </p>
 
-<p align="center"><sub>Last updated: 2026-12-09 &middot; Runs locally only; not deployed yet</sub></p>
+<p align="center"><sub>Last updated: 2026-12-25 &middot; Runs locally only; not deployed yet</sub></p>
 
 ---
 
-<p align="center"><img src="docs/images/agent-picker.png" alt="The web page with Astra selected and her measured speaker similarity and word error rate under the picker" width="720"></p>
-<p align="center"><sub>The page with a stand-in engine that returns silence: no game audio is used in this picture.</sub></p>
+<p align="center"><img src="docs/images/agent-picker.png" alt="The web page with Astra selected and her measured speaker similarity and word error rate under the picker, while a line is being spoken" width="720"></p>
+<p align="center"><sub>The page speaking a line while the rest of it is still being generated. A stand-in engine plays a tone: no game audio is used in this picture.</sub></p>
 
 ## Contents
 
@@ -72,6 +72,11 @@ machine with audio you extracted from your own copy of the game.
   [docs/per-agent-results.md](docs/per-agent-results.md).
 - **API**: typed JSON request, text length cap, per-client rate limit, a 60 second synthesis timeout
   (504), every response labelled `X-Generated-Audio: ai`.
+- **Streaming**: `POST /v1/speak/stream` sends the WAV while it is generated, and the page plays it as it
+  arrives. On the 140 held-out lines the first sound comes after 0.44 s on average, against 1.71 s for the
+  whole clip (measured below). The watermark runs across the pieces, so streamed audio carries the same mark
+  as a whole clip. Generation runs apart from the connection: a slow listener, or one who leaves, does not
+  hold the GPU.
 - **Guardrails**: every WAV carries an inaudible keyed watermark (spread-spectrum noise 24 dB below the
   local speech level) and an "AI generated" comment tag in the file; a phrase blocklist
   ([`blocklist.txt`](valorant_voice/serve/blocklist.txt), threats and scam scripts) refuses text with
@@ -128,6 +133,18 @@ without the fine-tune.
 | Pooled, 2 epochs, lr 1e-6 | 0.400 | 0.097 | 0.51 |
 
 Similarity rose on 14 of 26 agents (+0.026 overall) but word error rate got worse on 16 of 26 (0.073 to 0.111), so this run does not beat the baseline on the agreed rule (similarity up, error rate not worse). The per-agent test sets hold only 2 to 5 lines, so single-agent differences are noise. The 2-epoch run (same day, `results/2026-11-06-xtts-v2-pooled-finetune-2-epochs.json`) moves less: similarity +0.007, word error rate +0.011, so more training trades accuracy for similarity and neither run beats the baseline. A sweep of three lower-learning-rate runs (same day, one Kaggle session) gives similarity 0.400 to 0.405, no gain over 0.401, and word error rate 0.092 to 0.127, all above the baseline 0.073. Five pooled fine-tunes in total, none better than zero-shot cloning on these 117 lines; word error rate moves by 0.03 between runs with the same data, so differences of that size are noise at this test-set size. Next: a Sage-only fine-tune and a larger test set (done 2026-11-12, below).
+
+**Streaming against whole clips (measured 2026-12-25, Kaggle GPU, `results/2026-12-25-streaming.json`):** zero-shot XTTS-v2 on all 140 held-out lines of 26 agents, each line generated both ways after a warm-up.
+
+| Per line, mean | Whole clip | Streamed |
+|---|---|---|
+| Wait for the first sound | 1.71 s | **0.44 s** (slowest line 0.48 s) |
+| Total time to generate | 1.71 s | 2.06 s |
+| Real-time factor | 0.47 | 0.55 |
+| Speaker similarity (higher) | 0.400 | 0.400 |
+| Word error rate (lower) | 0.080 | 0.065 |
+
+Every line starts sooner and none runs out of audio while playing. The price is about 20% more GPU time per line. The two word error rates are within the 0.03 that near-identical runs differ by, so streaming does not make speech clearer; it only does not make it worse. The times are taken at the model, without a network or the 10 ms the watermark holds back.
 
 **Sage-only fine-tune and a larger test set (measured 2026-11-12, one Kaggle session, `results/2026-11-12-*.json`):** the baseline was re-measured on every held-out test line (140 lines, 26 agents), and each run is compared with it on the same lines.
 
@@ -236,7 +253,7 @@ CI builds the image and checks that the package imports in it; the image is neve
 ## Status and roadmap
 
 Rewritten 2026-10-21 from a 40-line wrapper around one reference clip. What exists: the data pipeline,
-the engine, the API and page, the evaluation harness and the tests. What does not exist yet: any result on agent voices.
+the engine, the API and page, the evaluation harness and the tests. Results on agent voices are in [Results so far](#results-so-far).
 
 Measured 2026-10-21 on the RTX 4050 laptop GPU with the base XTTS-v2 and a stand-in reference clip (a smoke
 test of the engine and the API, not a quality result): after the first call, which loads the model and
@@ -248,6 +265,7 @@ using 1.8 GB of GPU memory.
 - [x] Fine-tune comparison: eight runs, none beats zero-shot (see Results so far)
 - [x] Every agent with data served and measured (2026-11-16)
 - [x] Watermark, AI tag, blocklist and request timeout on the API (2026-11-24)
+- [x] Streaming speech, 0.44 s to the first sound (2026-12-25)
 - [x] CI (lint, unit tests, image build), CodeQL, Dependabot and a Dockerfile for the API (2026-12-09)
 
 ## Credits
