@@ -99,12 +99,62 @@
 
     text.addEventListener("input", () => { count.textContent = `${text.value.length} / ${limit}`; });
 
+    const HEADER_LIMIT = 1024;
+    const dataStart = (bytes) => {
+      const at = new TextDecoder("latin1").decode(bytes.subarray(0, HEADER_LIMIT)).indexOf("data");
+      return at < 0 || bytes.length < at + 8 ? -1 : at + 8;
+    };
+
+    // Plays the WAV while it arrives and returns it whole, with its real length, for the replay control.
+    const playStream = async (response, context) => {
+      const reader = response.body.getReader();
+      let bytes = new Uint8Array(0);
+      let played = -1;
+      let rate = 0;
+      let endsAt = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const joined = new Uint8Array(bytes.length + value.length);
+        joined.set(bytes);
+        joined.set(value, bytes.length);
+        bytes = joined;
+        if (played < 0) {
+          played = dataStart(bytes);
+          if (played < 0) continue;
+          rate = new DataView(bytes.buffer).getUint32(24, true);
+        }
+        const count = (bytes.length - played) >> 1;
+        if (!count) continue;
+        const view = new DataView(bytes.buffer, played, count * 2);
+        const buffer = context.createBuffer(1, count, rate);
+        buffer.getChannelData(0).forEach((_, i, out) => { out[i] = view.getInt16(i * 2, true) / 32768; });
+        played += count * 2;
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        endsAt = Math.max(endsAt, context.currentTime + 0.02);
+        source.start(endsAt);
+        endsAt += buffer.duration;
+        say("Speaking...");
+      }
+      if (played < 0) throw new Error("The server sent no audio.");
+      const header = new DataView(bytes.buffer);
+      const start = dataStart(bytes);
+      header.setUint32(4, bytes.length - 8, true);
+      header.setUint32(start - 4, bytes.length - start, true);
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, endsAt - context.currentTime) * 1000));
+      return new Blob([bytes], { type: "audio/wav" });
+    };
+
     document.getElementById("form").addEventListener("submit", async (event) => {
       event.preventDefault();
       submit.disabled = true;
       say("Generating...");
+      player.pause();
+      const context = new AudioContext(); // made inside the click, or the browser keeps it silent
       try {
-        const response = await fetch("/v1/speak", {
+        const response = await fetch("/v1/speak/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ agent: agent.value, text: text.value }),
@@ -113,14 +163,15 @@
           const body = await response.json().catch(() => ({}));
           throw new Error(typeof body.detail === "string" ? body.detail : "The request was rejected.");
         }
+        const wav = await playStream(response, context);
         if (player.src) URL.revokeObjectURL(player.src);
-        player.src = URL.createObjectURL(await response.blob());
+        player.src = URL.createObjectURL(wav);
         player.hidden = false;
-        await player.play().catch(() => {});
         say("");
       } catch (error) {
         say(error.message, true);
       } finally {
+        context.close();
         submit.disabled = false;
       }
     });

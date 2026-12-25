@@ -1,6 +1,7 @@
 """XTTS-v2 inference: the base model or a fine-tuned checkpoint, conditioned per agent."""
 
 import threading
+from collections.abc import Iterator
 from pathlib import Path
 
 import numpy as np
@@ -38,16 +39,29 @@ class XttsEngine:
     def available_agents(self) -> list[str]:
         return [slug for slug in AGENTS if reference_paths(slug)]
 
-    def synthesize(self, agent: str, text: str) -> tuple[np.ndarray, int]:
+    def _conditioning(self, agent: str):
+        """The agent's voice latents, loading the model on first use. Call with the lock held."""
         require_agent(agent)
         paths = reference_paths(agent)
         if not paths:
             raise ValueError(f"No reference clips for {agent}; run `python -m valorant_voice references`")
+        if self._model is None:
+            self._load()
+        if agent not in self._latents:
+            self._latents[agent] = self._model.get_conditioning_latents(audio_path=[str(p) for p in paths])
+        return self._latents[agent]
+
+    def synthesize(self, agent: str, text: str) -> tuple[np.ndarray, int]:
         with self._lock:
-            if self._model is None:
-                self._load()
-            if agent not in self._latents:
-                self._latents[agent] = self._model.get_conditioning_latents(audio_path=[str(p) for p in paths])
-            gpt_latent, speaker_embedding = self._latents[agent]
-            output = self._model.inference(text, "en", gpt_latent, speaker_embedding, temperature=0.7)
+            output = self._model_call("inference", agent, text)
         return np.asarray(output["wav"], dtype="float32"), OUTPUT_RATE
+
+    def stream(self, agent: str, text: str) -> Iterator[np.ndarray]:
+        """The same speech in pieces, each at OUTPUT_RATE, as soon as it is generated. Holds the engine until closed."""
+        with self._lock:
+            for chunk in self._model_call("inference_stream", agent, text):
+                yield chunk.detach().cpu().numpy().astype("float32")
+
+    def _model_call(self, method: str, agent: str, text: str):
+        gpt_latent, speaker_embedding = self._conditioning(agent)
+        return getattr(self._model, method)(text, "en", gpt_latent, speaker_embedding, temperature=0.7)
