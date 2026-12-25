@@ -18,6 +18,21 @@ DATA = TMP / "data"
 DEPENDENCIES = ["soundfile", "scipy", "faster-whisper", "huggingface_hub", "pyarrow", "speechbrain", "coqui-tts[codec]>=0.27"]
 LINES_PER_AGENT = "10"  # every held-out line
 REF = "main"
+CUDA12 = TMP / "cuda12"  # Whisper's runtime needs libcublas.so.12; the Kaggle image has CUDA 13 since December 2026
+# Both models on the GPU with a second of noise: a broken image fails here, not after the data steps.
+SMOKE = """
+import numpy as np, soundfile as sf
+from faster_whisper import WhisperModel
+from valorant_voice.tts.engine import XttsEngine
+noise = (0.1 * np.random.default_rng(1).standard_normal(48000)).astype("float32")
+sf.write("/kaggle/tmp/noise.wav", noise, 24000)
+print(len(list(WhisperModel("small.en", device="cuda").transcribe(noise, language="en")[0])), "segments")
+engine = XttsEngine()
+engine._load()
+engine._latents["sage"] = engine._model.get_conditioning_latents(audio_path=["/kaggle/tmp/noise.wav"])
+engine._conditioning = lambda agent: engine._latents[agent]
+print([len(chunk) for chunk in engine.stream("sage", "Rotate to B, I will hold the smoke for you.")])
+"""
 
 log = []
 
@@ -34,10 +49,15 @@ def main():
     TMP.mkdir(parents=True, exist_ok=True)
     run("clone", ["git", "clone", "--depth", "1", "--branch", REF, REPO, str(CODE)])
     run("install", [sys.executable, "-m", "pip", "install", "-q", *DEPENDENCIES])
+    run("install cuda 12 blas", [sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--target", str(CUDA12),
+                                 "nvidia-cublas-cu12"])
+    libraries = os.pathsep.join([str(CUDA12 / "nvidia/cublas/lib"), os.environ.get("LD_LIBRARY_PATH", "")])
     env = {**os.environ, "PYTHONPATH": str(CODE), "VV_DATA_DIR": str(DATA), "VV_DEVICE": "cuda", "COQUI_TOS_AGREED": "1",
-           "CUDA_VISIBLE_DEVICES": "0"}
+           "CUDA_VISIBLE_DEVICES": "0", "LD_LIBRARY_PATH": libraries}
     steps = [("fetch",), ("ingest",), ("prepare",), ("verify",), ("manifests",), ("references",),
              ("measure-stream", "--lines", LINES_PER_AGENT)]
+    if run("smoke", [sys.executable, "-c", SMOKE], cwd=CODE, env=env).returncode != 0:
+        steps = []
     for step, *arguments in steps:
         result = run(step, [sys.executable, "-m", "valorant_voice", step, *arguments], cwd=CODE, env=env)
         if result.returncode != 0:
