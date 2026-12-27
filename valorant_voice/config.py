@@ -19,6 +19,7 @@ RAW_DIR = DATA_DIR / "raw"
 CLEAN_DIR = DATA_DIR / "clean"
 MANIFEST_DIR = DATA_DIR / "manifests"
 REFERENCE_DIR = DATA_DIR / "reference"
+SELECTION_FILE = ROOT / "results" / "2026-12-27-reference-selection.json"
 
 # Fine-tuned checkpoint folder (config.json, model.pth, vocab.json); empty means the base XTTS-v2.
 CHECKPOINT_DIR = os.environ.get("VV_CHECKPOINT_DIR", "")

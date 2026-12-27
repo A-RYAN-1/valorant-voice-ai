@@ -17,7 +17,7 @@ CODE = TMP / "repo"
 DATA = TMP / "data"
 DEPENDENCIES = ["soundfile", "scipy", "faster-whisper", "huggingface_hub", "pyarrow", "speechbrain", "coqui-tts[codec]>=0.27"]
 LINES_PER_AGENT = "10"  # every held-out line
-REF = "feat/reference-selection"
+REF = "main"
 CUDA12 = TMP / "cuda12"  # Whisper's runtime needs libcublas.so.12; the Kaggle image has CUDA 13 since December 2026
 # Both models on the GPU with a second of noise: a broken image fails here, not after the data steps.
 SMOKE = """

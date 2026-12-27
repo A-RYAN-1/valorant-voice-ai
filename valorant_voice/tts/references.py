@@ -1,5 +1,6 @@
 """Picks the reference clips that condition the model on one agent's voice."""
 
+import json
 import shutil
 from pathlib import Path
 
@@ -33,10 +34,22 @@ def train_clips(agent: str, clean_dir: Path = config.CLEAN_DIR) -> list[tuple[st
             if assign_split(text_key(text)) == "train"]
 
 
+def selected_references(agent: str) -> list[str]:
+    """The clips the dev-split selection run picked for this agent; empty when it has none."""
+    if not config.SELECTION_FILE.is_file():
+        return []
+    result = json.loads(config.SELECTION_FILE.read_text(encoding="utf-8"))
+    return result["agents"].get(agent, {}).get("clips", {}).get("selected", [])
+
+
 def build_references(agent: str, clean_dir: Path = config.CLEAN_DIR, out_dir: Path = config.REFERENCE_DIR) -> list[str]:
     """Copies the chosen clips to reference/<agent>/. Returns their ids (empty when none qualify)."""
     folder = clean_dir / agent
-    chosen = choose_references(train_clips(agent, clean_dir))
+    clips = train_clips(agent, clean_dir)
+    chosen = selected_references(agent)
+    # A rebuilt dataset may no longer hold a selected clip, or hold it outside the train split.
+    if not chosen or not set(chosen) <= {clip_id for clip_id, _ in clips}:
+        chosen = choose_references(clips)
     target = out_dir / agent
     if target.exists():
         shutil.rmtree(target)
