@@ -24,9 +24,9 @@ from . import metrics
 RESULTS_DIR = config.ROOT / "results"
 
 
-def _test_rows(lines_per_agent: int, agents: list[str] | None = None):
+def _test_rows(lines_per_agent: int, agents: list[str] | None = None, split: str = "test"):
     by_agent = defaultdict(list)
-    with open(config.MANIFEST_DIR / "test.csv", encoding="utf-8", newline="") as handle:
+    with open(config.MANIFEST_DIR / f"{split}.csv", encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle, delimiter=SEPARATOR):
             by_agent[row["speaker_name"]].append(row)
     return {agent: sorted(rows, key=lambda r: r["audio_file"])[:lines_per_agent] for agent, rows in by_agent.items() if not agents or agent in agents}
@@ -48,6 +48,17 @@ def _embedder():
     return embed
 
 
+def measure_line(engine, embed, whisper, agent: str, row: dict) -> tuple[float, float, float]:
+    """Speaker similarity, word error rate and real-time factor of one synthesized manifest line."""
+    started = time.perf_counter()
+    samples, rate = engine.synthesize(agent, row["text"])
+    speed = metrics.real_time_factor(time.perf_counter() - started, len(samples) / rate)
+    real, real_rate = sf.read(config.CLEAN_DIR / row["audio_file"], dtype="float32")
+    similarity = metrics.cosine_similarity(embed(samples, rate), embed(real, real_rate))
+    heard, _ = whisper.transcribe(samples.astype("float32"), language="en")
+    return similarity, metrics.word_error_rate(row["text"], " ".join(s.text for s in heard)), speed
+
+
 def run_evaluation(lines_per_agent: int = 10, engine=None, label: str = "", agents: list[str] | None = None) -> Path:
     from faster_whisper import WhisperModel
 
@@ -59,15 +70,7 @@ def run_evaluation(lines_per_agent: int = 10, engine=None, label: str = "", agen
     engine.synthesize(first_agent, first_rows[0]["text"])  # warm-up: loads the model, so it is not timed
     per_agent = {}
     for agent, rows in test_rows.items():
-        similarity, wer, speed = [], [], []
-        for row in rows:
-            started = time.perf_counter()
-            samples, rate = engine.synthesize(agent, row["text"])
-            speed.append(metrics.real_time_factor(time.perf_counter() - started, len(samples) / rate))
-            real, real_rate = sf.read(config.CLEAN_DIR / row["audio_file"], dtype="float32")
-            similarity.append(metrics.cosine_similarity(embed(samples, rate), embed(real, real_rate)))
-            heard, _ = whisper.transcribe(samples.astype("float32"), language="en")
-            wer.append(metrics.word_error_rate(row["text"], " ".join(s.text for s in heard)))
+        similarity, wer, speed = zip(*(measure_line(engine, embed, whisper, agent, row) for row in rows))
         per_agent[agent] = {
             "lines": len(rows),
             "speaker_similarity": round(mean(similarity), 4),

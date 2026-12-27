@@ -26,16 +26,17 @@ def choose_references(clips: list[tuple[str, float]], count: int = REFERENCES_PE
     return [clip_id for _, clip_id in sorted(usable)[:count]]
 
 
+def train_clips(agent: str, clean_dir: Path = config.CLEAN_DIR) -> list[tuple[str, float]]:
+    """(clip_id, seconds) of the agent's train-split clips, the only ones allowed to be a voice sample."""
+    folder = clean_dir / agent
+    return [(clip_id, sf.info(folder / f"{clip_id}.wav").duration) for clip_id, text in read_transcripts(folder)
+            if assign_split(text_key(text)) == "train"]
+
+
 def build_references(agent: str, clean_dir: Path = config.CLEAN_DIR, out_dir: Path = config.REFERENCE_DIR) -> list[str]:
     """Copies the chosen clips to reference/<agent>/. Returns their ids (empty when none qualify)."""
     folder = clean_dir / agent
-    candidates = []
-    for clip_id, text in read_transcripts(folder):
-        if assign_split(text_key(text)) != "train":
-            continue
-        info = sf.info(folder / f"{clip_id}.wav")
-        candidates.append((clip_id, info.duration))
-    chosen = choose_references(candidates)
+    chosen = choose_references(train_clips(agent, clean_dir))
     target = out_dir / agent
     if target.exists():
         shutil.rmtree(target)

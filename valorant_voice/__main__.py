@@ -105,6 +105,12 @@ def _measure_stream(args):
     print(run_stream_measurement(lines_per_agent=args.lines))
 
 
+def _select_references(args):
+    from .evaluation.selection import run_selection
+
+    print(run_selection(lines_per_agent=args.lines, candidates=args.candidates))
+
+
 def _agent_table(_args):
     from .evaluation.report import agent_table
 
@@ -153,6 +159,9 @@ def main(argv=None):
     add("measure-stream", _measure_stream, "time to first audio, streamed against whole clips").add_argument(
         "--lines", type=int, default=10
     )
+    select = add("select-references", _select_references, "pick reference clips on the dev split, compare on test")
+    select.add_argument("--lines", type=int, default=10)
+    select.add_argument("--candidates", type=int, default=8, help="clips per agent to score on the dev split")
     add("agent-table", _agent_table, "print the per-agent measured table (markdown) from the zero-shot result file")
     serve = add("serve", _serve, "run the API and the web page")
     serve.add_argument("--host", default="127.0.0.1")
