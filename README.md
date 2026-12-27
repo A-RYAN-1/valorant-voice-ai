@@ -15,7 +15,7 @@
   <a href="#status-and-roadmap">Roadmap</a>
 </p>
 
-<p align="center"><sub>Last updated: 2026-12-25 &middot; Runs locally only; not deployed yet</sub></p>
+<p align="center"><sub>Last updated: 2026-12-27 &middot; Runs locally only; not deployed yet</sub></p>
 
 ---
 
@@ -157,6 +157,16 @@ Every line starts sooner and none runs out of audio while playing. The price is 
 | Sage only, 6 epochs, lr 5e-6 | 5 | 0.398 | 0.067 |
 
 On 140 lines the pooled control gains 0.008 similarity and loses 0.016 word error rate, so it still does not beat zero-shot. Sage-only at lr 2e-6 gains 0.028 similarity on Sage's 5 test lines, with word error rate rising from 0.033 to 0.067 (one more wrong word in a handful of lines), so this is also not a win on the agreed rule. Sage has only 5 held-out lines, so single-agent differences stay within noise. Eight fine-tunes in total, none better than zero-shot cloning; the measured negative result and the evaluation harness are what this project shows.
+
+**Reference clip selection (measured 2026-12-27, Kaggle GPU, `results/2026-12-27-reference-selection.json`):** the voice sample is chosen from train clips. For each agent, 8 candidates were scored on the dev split only, the best 3 kept, and the three rules compared on the 140 held-out test lines of 26 agents.
+
+| Reference clips | Speaker similarity (higher) | Word error rate (lower) |
+|---|---|---|
+| 3 random clips | 0.418 | 0.059 |
+| 3 clips closest to 6 s (old rule) | 0.399 | 0.063 |
+| 3 clips picked on the dev split (app rule now) | 0.424 | 0.083 |
+
+Against the old rule, picked clips gain similarity (95% interval of the per-line difference +0.011 to +0.038; 19 of 26 agents improve), so the app now uses them. Two limits: against random clips the gain is not measurable (-0.006 to +0.020), and word error rate may be worse (-0.006 to +0.052 against the old rule, an interval that includes zero). Per-agent numbers are in the result file; agents with few test lines are flagged there (8 of 26). The per-agent figures on the page come from the 2026-11-12 run, made with the old rule.
 
 ## Legal and ethics
 

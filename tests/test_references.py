@@ -57,3 +57,27 @@ def test_support_file_prefers_the_base_folder(tmp_path):
     (tmp_path / "dvae.pth").write_text("x")
 
     assert support_file(tmp_path, "dvae.pth") == str(tmp_path / "dvae.pth")
+
+
+def test_build_references_uses_the_selected_clips_and_falls_back_when_one_is_gone(tmp_path, monkeypatch):
+    import json
+
+    from valorant_voice import config
+
+    clean, out = tmp_path / "clean", tmp_path / "reference"
+    (clean / "sage").mkdir(parents=True)
+    train = [i for i in range(100) if assign_split(text_key(f"Line number {i}")) == "train"][:6]
+    for n, i in enumerate(train):
+        sf.write(clean / "sage" / f"c{i}.wav", np.zeros(22050 * (4 + n), dtype="float32"), 22050)
+    (clean / "sage" / "transcripts.csv").write_text("\n".join(f"c{i}|Line number {i}" for i in train), encoding="utf-8")
+    monkeypatch.setattr(config, "SELECTION_FILE", tmp_path / "selection.json")
+
+    def pick(ids):
+        data = {"agents": {"sage": {"clips": {"selected": ids}}}}
+        (tmp_path / "selection.json").write_text(json.dumps(data), encoding="utf-8")
+        return build_references("sage", clean_dir=clean, out_dir=out)
+
+    picked = [f"c{i}" for i in train[-3:]]
+    assert pick(picked) == picked
+    assert pick(["gone", *picked[:2]]) != ["gone", *picked[:2]]
+    assert len(list((out / "sage").glob("*.wav"))) == 3

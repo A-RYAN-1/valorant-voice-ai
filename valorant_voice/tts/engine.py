@@ -39,6 +39,13 @@ class XttsEngine:
     def available_agents(self) -> list[str]:
         return [slug for slug in AGENTS if reference_paths(slug)]
 
+    def condition(self, agent: str, paths: list[Path]) -> None:
+        """Sets which clips give the agent its voice, in place of the reference folder's."""
+        with self._lock:
+            if self._model is None:
+                self._load()
+            self._latents[agent] = self._model.get_conditioning_latents(audio_path=[str(p) for p in paths])
+
     def _conditioning(self, agent: str):
         """The agent's voice latents, loading the model on first use. Call with the lock held."""
         require_agent(agent)
