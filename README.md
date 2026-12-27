@@ -19,7 +19,7 @@
 
 ---
 
-<p align="center"><img src="docs/images/agent-picker.png" alt="The web page with Astra selected and her measured speaker similarity and word error rate under the picker, while a line is being spoken" width="720"></p>
+<p align="center"><img src="docs/images/agent-picker.png" alt="The web page with a list of agent voices and their measured speaker similarity and word error rate beside the text box, while a line is being spoken" width="720"></p>
 <p align="center"><sub>The page speaking a line while the rest of it is still being generated. A stand-in engine plays a tone: no game audio is used in this picture.</sub></p>
 
 ## Contents
