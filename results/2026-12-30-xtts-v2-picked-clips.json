@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-30",
+  "label": "xtts-v2-picked-clips",
+  "checkpoint": "base xtts_v2",
+  "manifest_sha1": "f0bc66eaca756b4e2d9c609c0a00b28229781015",
+  "agents": {
+    "astra": {
+      "lines": 4,
+      "speaker_similarity": 0.3341,
+      "word_error_rate": 0.1716,
+      "real_time_factor": 0.461
+    },
+    "breach": {
+      "lines": 3,
+      "speaker_similarity": 0.3432,
+      "word_error_rate": 0.0556,
+      "real_time_factor": 0.484
+    },
+    "brimstone": {
+      "lines": 3,
+      "speaker_similarity": 0.5031,
+      "word_error_rate": 0.1952,
+      "real_time_factor": 0.485
+    },
+    "chamber": {
+      "lines": 6,
+      "speaker_similarity": 0.4807,
+      "word_error_rate": 0.0167,
+      "real_time_factor": 0.477
+    },
+    "clove": {
+      "lines": 8,
+      "speaker_similarity": 0.434,
+      "word_error_rate": 0.0698,
+      "real_time_factor": 0.467
+    },
+    "cypher": {
+      "lines": 8,
+      "speaker_similarity": 0.5457,
+      "word_error_rate": 0.099,
+      "real_time_factor": 0.461
+    },
+    "deadlock": {
+      "lines": 6,
+      "speaker_similarity": 0.3616,
+      "word_error_rate": 0.037,
+      "real_time_factor": 0.481
+    },
+    "fade": {
+      "lines": 5,
+      "speaker_similarity": 0.333,
+      "word_error_rate": 0.0,
+      "real_time_factor": 0.476
+    },
+    "gekko": {
+      "lines": 4,
+      "speaker_similarity": 0.3381,
+      "word_error_rate": 0.0417,
+      "real_time_factor": 0.485
+    },
+    "harbor": {
+      "lines": 5,
+      "speaker_similarity": 0.3939,
+      "word_error_rate": 0.0714,
+      "real_time_factor": 0.484
+    },
+    "iso": {
+      "lines": 3,
+      "speaker_similarity": 0.588,
+      "word_error_rate": 0.0476,
+      "real_time_factor": 0.472
+    },
+    "jett": {
+      "lines": 5,
+      "speaker_similarity": 0.4113,
+      "word_error_rate": 0.0578,
+      "real_time_factor": 0.477
+    },
+    "kayo": {
+      "lines": 8,
+      "speaker_similarity": 0.4846,
+      "word_error_rate": 0.076,
+      "real_time_factor": 0.477
+    },
+    "killjoy": {
+      "lines": 6,
+      "speaker_similarity": 0.4732,
+      "word_error_rate": 0.0512,
+      "real_time_factor": 0.455
+    },
+    "neon": {
+      "lines": 5,
+      "speaker_similarity": 0.411,
+      "word_error_rate": 0.0,
+      "real_time_factor": 0.466
+    },
+    "omen": {
+      "lines": 7,
+      "speaker_similarity": 0.4335,
+      "word_error_rate": 0.026,
+      "real_time_factor": 0.475
+    },
+    "phoenix": {
+      "lines": 6,
+      "speaker_similarity": 0.3034,
+      "word_error_rate": 0.0757,
+      "real_time_factor": 0.456
+    },
+    "raze": {
+      "lines": 5,
+      "speaker_similarity": 0.386,
+      "word_error_rate": 0.1017,
+      "real_time_factor": 0.46
+    },
+    "reyna": {
+      "lines": 4,
+      "speaker_similarity": 0.4588,
+      "word_error_rate": 0.0417,
+      "real_time_factor": 0.47
+    },
+    "sage": {
+      "lines": 5,
+      "speaker_similarity": 0.4004,
+      "word_error_rate": 0.0333,
+      "real_time_factor": 0.468
+    },
+    "skye": {
+      "lines": 5,
+      "speaker_similarity": 0.3744,
+      "word_error_rate": 0.0,
+      "real_time_factor": 0.461
+    },
+    "sova": {
+      "lines": 7,
+      "speaker_similarity": 0.3849,
+      "word_error_rate": 0.0208,
+      "real_time_factor": 0.465
+    },
+    "tejo": {
+      "lines": 4,
+      "speaker_similarity": 0.3688,
+      "word_error_rate": 0.233,
+      "real_time_factor": 0.466
+    },
+    "viper": {
+      "lines": 2,
+      "speaker_similarity": 0.3381,
+      "word_error_rate": 0.0455,
+      "real_time_factor": 0.475
+    },
+    "vyse": {
+      "lines": 9,
+      "speaker_similarity": 0.4712,
+      "word_error_rate": 0.0446,
+      "real_time_factor": 0.467
+    },
+    "yoru": {
+      "lines": 7,
+      "speaker_similarity": 0.512,
+      "word_error_rate": 0.026,
+      "real_time_factor": 0.482
+    }
+  },
+  "mean": {
+    "speaker_similarity": 0.418,
+    "word_error_rate": 0.063,
+    "real_time_factor": 0.4713
+  }
+}

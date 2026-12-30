@@ -166,7 +166,7 @@ On 140 lines the pooled control gains 0.008 similarity and loses 0.016 word erro
 | 3 clips closest to 6 s (old rule) | 0.399 | 0.063 |
 | 3 clips picked on the dev split (app rule now) | 0.424 | 0.083 |
 
-Against the old rule, picked clips gain similarity (95% interval of the per-line difference +0.011 to +0.038; 19 of 26 agents improve), so the app now uses them. Two limits: against random clips the gain is not measurable (-0.006 to +0.020), and word error rate may be worse (-0.006 to +0.052 against the old rule, an interval that includes zero). Per-agent numbers are in the result file; agents with few test lines are flagged there (8 of 26). The per-agent figures on the page come from the 2026-11-12 run, made with the old rule.
+Against the old rule, picked clips gain similarity (95% interval of the per-line difference +0.011 to +0.038; 19 of 26 agents improve), so the app now uses them. Two limits: against random clips the gain is not measurable (-0.006 to +0.020), and word error rate may be worse (-0.006 to +0.052 against the old rule, an interval that includes zero). Per-agent numbers are in the result file; agents with few test lines are flagged there (8 of 26). The per-agent figures on the page come from a re-measure with the picked clips (2026-12-30, `results/2026-12-30-xtts-v2-picked-clips.json`, same 140 lines): speaker similarity 0.418 and word error rate 0.063, against 0.399 and 0.076 on 2026-11-12 with the old rule. Speech is sampled, so word error rate moves between runs: the same clips measured 0.083 in the selection run. The same session called the real API: all 26 agents ready, whole and streamed speech answered for the three agents tried.
 
 ## Legal and ethics
 
@@ -236,7 +236,7 @@ All optional; the defaults work from a fresh clone. The full list with comments 
 | `VV_DATA_DIR`, `VV_MODEL_DIR`, `VV_OUTPUT_DIR` | next to the code | local-only folders for audio, weights, output |
 | `VV_CHECKPOINT_DIR` | empty | fine-tuned checkpoint folder; empty uses the base model |
 | `VV_DEVICE` | empty | `cuda` or `cpu`; empty picks cuda when available |
-| `VV_QUALITY_FILE` | the 2026-11-12 zero-shot result in `results/` | result file whose per-agent numbers `/v1/agents` and the page show |
+| `VV_QUALITY_FILE` | the 2026-12-30 picked-clips result in `results/` | result file whose per-agent numbers `/v1/agents` and the page show |
 | `VV_MAX_CHARS` | 300 | longest text the API accepts |
 | `VV_RATE_LIMIT_PER_MINUTE` | 20 | requests per client per minute |
 | `VV_REQUEST_TIMEOUT_SECONDS` | 60 | longest a synthesis may take before the API answers 504 |
