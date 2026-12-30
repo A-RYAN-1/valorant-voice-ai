@@ -111,6 +111,12 @@ def _select_references(args):
     print(run_selection(lines_per_agent=args.lines, candidates=args.candidates))
 
 
+def _measure_takes(args):
+    from .evaluation.takes import run_takes
+
+    print(run_takes(lines_per_agent=args.lines, takes=args.takes))
+
+
 def _agent_table(_args):
     from .evaluation.report import agent_table
 
@@ -162,6 +168,9 @@ def main(argv=None):
     select = add("select-references", _select_references, "pick reference clips on the dev split, compare on test")
     select.add_argument("--lines", type=int, default=10)
     select.add_argument("--candidates", type=int, default=8, help="clips per agent to score on the dev split")
+    takes = add("measure-takes", _measure_takes, "one take per line against the best of several")
+    takes.add_argument("--lines", type=int, default=10)
+    takes.add_argument("--takes", type=int, default=3)
     add("agent-table", _agent_table, "print the per-agent measured table (markdown) from the zero-shot result file")
     serve = add("serve", _serve, "run the API and the web page")
     serve.add_argument("--host", default="127.0.0.1")
