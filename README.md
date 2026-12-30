@@ -15,7 +15,7 @@
   <a href="#status-and-roadmap">Roadmap</a>
 </p>
 
-<p align="center"><sub>Last updated: 2026-12-27 &middot; Runs locally only; not deployed yet</sub></p>
+<p align="center"><sub>Last updated: 2026-12-30 &middot; Runs locally only; not deployed yet</sub></p>
 
 ---
 
