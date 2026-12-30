@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-30",
+  "checkpoint": "base xtts_v2",
+  "manifest_sha1": "f0bc66eaca756b4e2d9c609c0a00b28229781015",
+  "takes": 3,
+  "selector": "small.en",
+  "judge": "medium.en",
+  "lines": 140,
+  "one_take": {
+    "speaker_similarity": 0.4208,
+    "word_error_rate": 0.0401,
+    "seconds_per_line": 2.09
+  },
+  "best_of_takes": {
+    "speaker_similarity": 0.4205,
+    "word_error_rate": 0.0344,
+    "seconds_per_line": 5.94
+  },
+  "best_minus_one": {
+    "speaker_similarity_95": [
+      -0.0035,
+      0.0028
+    ],
+    "word_error_rate_95": [
+      -0.014,
+      0.003
+    ]
+  }
+}

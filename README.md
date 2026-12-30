@@ -158,6 +158,8 @@ Every line starts sooner and none runs out of audio while playing. The price is 
 
 On 140 lines the pooled control gains 0.008 similarity and loses 0.016 word error rate, so it still does not beat zero-shot. Sage-only at lr 2e-6 gains 0.028 similarity on Sage's 5 test lines, with word error rate rising from 0.033 to 0.067 (one more wrong word in a handful of lines), so this is also not a win on the agreed rule. Sage has only 5 held-out lines, so single-agent differences stay within noise. Eight fine-tunes in total, none better than zero-shot cloning; the measured negative result and the evaluation harness are what this project shows.
 
+**Best of three takes (measured 2026-12-30, Kaggle GPU, `results/2026-12-30-best-of-takes.json`):** each of the 140 held-out lines was generated three times; Whisper small.en picked the take closest to the text and Whisper medium.en, which had no part in the choice, judged it. Word error rate was 0.040 for one take and 0.034 for the best of three (95% interval of the per-line difference -0.014 to +0.003, which includes zero), similarity did not move, and a line took 5.94 s against 2.09 s. No measurable gain for about three times the wait, so the service still generates one take.
+
 **Reference clip selection (measured 2026-12-27, Kaggle GPU, `results/2026-12-27-reference-selection.json`):** the voice sample is chosen from train clips. For each agent, 8 candidates were scored on the dev split only, the best 3 kept, and the three rules compared on the 140 held-out test lines of 26 agents.
 
 | Reference clips | Speaker similarity (higher) | Word error rate (lower) |
